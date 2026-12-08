@@ -1,5 +1,9 @@
 export default function requestLogger(req, res, next) {
   const start = performance.now()
-  res.on('finish', () => console.log(req.method, req.path, res.statusCode, (performance.now() - start).toFixed(1), 'ms'))
+  const path = req.path
+  res.on('finish', () => {
+    const elapsed = (performance.now() - start).toFixed(1)
+    console.log(`[${req.method}] [${path}] [${res.statusCode}] [${elapsed} ms]`)
+  })
   next()
 }

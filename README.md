@@ -1,5 +1,16 @@
 # itue301-exam-24DCE008-A
 
+## Task 3 API
+
+From `backend`, run `npm ci`, configure `.env` using `.env.example`, start MongoDB, then run `npm run seed` and `npm start`. To provision an agent, register a customer and set that account’s role to `agent` in the MongoDB `Customer` collection. Log in again to receive the agent JWT.
+
+**Richardson Maturity Model — Level 2**
+
+The API exposes resources such as hubs and parcels through distinct URLs and uses GET, POST and PATCH for their operations.
+HTTP status codes communicate outcomes such as 201 for creation, 403 for denied access and 409 for duplicate registration.
+
+Import [the Task 3 collection](backend/postman/SwiftParcel.postman_collection.json) into Postman. Use a test database with an operational hub, set `baseUrl`, `agentEmail` and `agentPassword`, and run the requests in order. The collection creates customer bookings and toggles a hub twice.
+
 ## SwiftParcel frontend
 
 From `frontend`, install dependencies with `npm ci`, copy `.env.example` to `.env`, and run `npm run dev`. Set `VITE_API_URL` to the Express API base URL, including `/api/v1`. Login, booking and parcel history require the API and its MongoDB connection.
