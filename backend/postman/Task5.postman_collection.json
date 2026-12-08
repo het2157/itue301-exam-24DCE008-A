@@ -1,0 +1,286 @@
+{
+  "info": {
+    "name": "SwiftParcel Task 5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Sign in as agent",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{agentEmail}}\",\"password\":\"{{agentPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('agent',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in as customer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{customerEmail}}\",\"password\":\"{{customerPassword}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('customer',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hubs",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('X-Cache MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('MISS'));",
+              "pm.collectionVariables.set('hub',pm.response.json().find(h=>h.isOperational)._id);",
+              "console.log('TIMING MISS 1',pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hubs",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('X-Cache HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('HIT'));",
+              "console.log('TIMING HIT 1',pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toggle test hub",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/hubs/{{hub}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('expected',pm.response.json().isOperational);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 2",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hubs",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('X-Cache MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('MISS'));",
+              "pm.test('Updated hub visible', () => pm.expect(pm.response.json().find(h=>h._id===pm.collectionVariables.get('hub')).isOperational).to.equal(pm.collectionVariables.get('expected')));",
+              "console.log('TIMING MISS 2',pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 2",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hubs",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('X-Cache HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('HIT'));",
+              "pm.test('Updated hub visible', () => pm.expect(pm.response.json().find(h=>h._id===pm.collectionVariables.get('hub')).isOperational).to.equal(pm.collectionVariables.get('expected')));",
+              "console.log('TIMING HIT 2',pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toggle test hub",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/hubs/{{hub}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agent}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('expected',pm.response.json().isOperational);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hubs",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('X-Cache MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('MISS'));",
+              "pm.test('Updated hub visible', () => pm.expect(pm.response.json().find(h=>h._id===pm.collectionVariables.get('hub')).isOperational).to.equal(pm.collectionVariables.get('expected')));",
+              "console.log('TIMING MISS 3',pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/hubs",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('X-Cache HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.equal('HIT'));",
+              "pm.test('Updated hub visible', () => pm.expect(pm.response.json().find(h=>h._id===pm.collectionVariables.get('hub')).isOperational).to.equal(pm.collectionVariables.get('expected')));",
+              "console.log('TIMING HIT 3',pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Book parcel and trigger notification",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/parcels",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"originHubId\":\"{{hub}}\",\"destinationCity\":\"Anand\",\"weightKg\":1,\"serviceType\":\"standard\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "console.log('Booking',pm.response.json().trackingId);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
