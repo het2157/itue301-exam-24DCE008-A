@@ -22,7 +22,17 @@ button { cursor: pointer; border: 1px solid #234c40; background: #234c40; color:
 button:disabled { opacity: .55; cursor: wait }
 .secondary { background: transparent; color: #234c40 }
 a { color: #21533f }
-.active { text-decoration-thickness: 3px }
+.links { gap: 8px }
+.links a, .book-link { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 16px; border: 1px solid #aabbb1; border-radius: 9px; text-decoration: none; font-weight: 650 }
+.links a.active, .book-link { color: white; border-color: #234c40; background: #234c40 }
+button, .links a, .book-link { transition: transform .15s ease, box-shadow .15s ease }
+@media (hover: hover) { button:enabled:hover, .links a:hover, .book-link:hover { transform: translateY(-2px); box-shadow: 0 4px 10px #173a2925 } }
+:is(a,button,select,summary):focus-visible { outline: 3px solid #39775e; outline-offset: 3px }
+@media (prefers-reduced-motion: reduce) { button, .links a, .book-link { transition: none; transform: none !important } }
+.filter-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 16px 0 22px }
+.filter-tools .filter { width: 240px; margin: 0 }
+details { margin: 12px 0; font-size: .9rem }
+summary { cursor: pointer }
 .booking { max-width: 600px }
 .filter { max-width: 240px; margin-bottom: 22px }
 .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 18px }

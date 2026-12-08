@@ -34,8 +34,11 @@ export default function MyParcelsPage() {
     finally { setBusy('') }
   }
   const visible = filter === 'All' ? parcels : parcels.filter(p => p.status === filter)
-  return <section><div className="row"><h1>My parcels</h1><Link to="/book">Book a parcel ↗</Link></div>
-    <label className="filter">Status<select value={filter} onChange={e => setFilter(e.target.value)}>{['All', 'booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'].map(s => <option key={s}>{s}</option>)}</select></label>
+  const counts = { All: parcels.length }
+  for (const parcel of parcels) counts[parcel.status] = (counts[parcel.status] || 0) + 1
+  return <section><div className="row"><h1>My parcels</h1><Link className="book-link" to="/book">Book a parcel ↗</Link></div>
+    <div className="filter-tools"><label className="filter">Status<select value={filter} onChange={e => setFilter(e.target.value)}>{['All', 'booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'].map(s => <option value={s} key={s}>{s} ({counts[s] || 0})</option>)}</select></label>
+    <button className="secondary" disabled={loading || Boolean(busy)} onClick={() => setAttempt(n => n + 1)}>Refresh status</button></div>
     {loading && <p role="status">Loading your parcels…</p>}{error && <p role="alert">{error} <button onClick={() => setAttempt(n => n + 1)}>Retry</button></p>}
     {actionError && <p role="alert">{actionError}</p>}{!loading && !error && (visible.length ? <div className="cards">{visible.map(p => <ParcelCard key={p._id} {...p} onCancel={cancel} busy={Boolean(busy)} />)}</div> : <p>{parcels.length ? 'No parcels with this status.' : 'Your bookings will appear here.'}</p>)}
   </section>

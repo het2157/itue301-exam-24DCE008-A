@@ -38,7 +38,7 @@ After saving the parcel, the API emits `parcel-booked` with its tracking ID, des
 | --- | --- |
 | `config/db.js` | Connects Mongoose using `MONGO_URI` from `backend/.env`. |
 | `models/` | Defines Customer, Hub and Parcel fields, references, timestamps and indexes. |
-| `scripts/seedHubs.js` | Seeds three hubs with `npm run seed` from `backend/`. |
+| `scripts/seedHubs.js` | Seeds seven Gujarat hubs with `npm run seed` from `backend/`. |
 | `controllers/parcelController.js` | Calculates charges, lists customer bookings and applies status changes. |
 | `middleware/` | Validates incoming bookings and translates database errors into HTTP responses. |
 
