@@ -1,73 +1,111 @@
-# itue301-exam-24DCE008-A
+# SwiftParcel
 
-## Task 5 — Hub cache and booking notifications
+SwiftParcel is a parcel booking and tracking application. Customers can book and track deliveries; agents can manage hubs and advance parcel statuses. The project includes a React/Vite frontend and an Express/MongoDB API.
 
-### Hub response times
+## Requirements
 
-The API caches the hub list under `hubs:all` for 60 seconds. An agent update deletes that key. In the local Postman collection run using Newman, the first GET after each update returned `X-Cache: MISS` and showed the new hub status. The next GET returned `X-Cache: HIT`.
+- Node.js and npm
+- MongoDB running locally or a MongoDB Atlas connection string
 
-| GET /api/v1/hubs | Run 1 | Run 2 | Run 3 | Average |
-| --- | ---: | ---: | ---: | ---: |
-| MISS | 10 ms | 6 ms | 6 ms | 7.33 ms |
-| HIT | 4 ms | 3 ms | 4 ms | 3.67 ms |
+## Run locally
 
-Serving the cached list avoided a MongoDB read and took about half as long on average in this local run.
+### Backend
 
-To repeat the measurement, import the [Task 5 collection](backend/postman/Task5.postman_collection.json) into Postman. Use a freshly started test API with an operational hub. Set `baseUrl`, `agentEmail`, `agentPassword`, `customerEmail` and `customerPassword`, then run the collection in order. It toggles one hub twice and books one test parcel.
+From the repository root:
 
-### Booking notification
-
-After saving the parcel, the API emits `parcel-booked` with its tracking ID, destination city and customer email. The shared listener starts a two-second simulated SMS and catches notification errors. The server logged the HTTP 201 response in 23.2 ms while the notification was still pending.
-
-```text
-[NOTIFY] start 2026-12-08T09:05:24.566Z SP-c949b423-44ec-44db-9540-65a5751798c1
-[POST] [/api/v1/parcels] [201] [23.2 ms]
-[NOTIFY] done 2026-12-08T09:05:26.582Z SP-c949b423-44ec-44db-9540-65a5751798c1
+```powershell
+cd backend
+npm ci
 ```
 
-### Scaling to three API instances
+Copy `backend/.env.example` to `backend/.env` and set `JWT_SECRET` to a local secret. Configure `MONGO_URI` if you are not using the default local database. Do not commit `.env` files.
 
-- Each instance has its own hub cache, so an update on one can leave the other two serving stale data.
-- A shared Redis cache gives all instances the same key to read and invalidate.
-- An in-process event reaches only local listeners and can disappear on restart. A durable queue such as RabbitMQ lets a worker acknowledge a notification after processing it.
-- Keeping cached data and pending jobs outside the API processes lets the load balancer send each request to any stateless instance.
+With MongoDB running, seed the hubs and start the API:
 
-## Task 4 database folders
+```powershell
+npm run seed
+npm start
+```
 
-| Backend location | Responsibility |
-| --- | --- |
-| `config/db.js` | Connects Mongoose using `MONGO_URI` from `backend/.env`. |
-| `models/` | Defines Customer, Hub and Parcel fields, references, timestamps and indexes. |
-| `scripts/seedHubs.js` | Seeds seven Gujarat hubs with `npm run seed` from `backend/`. |
-| `controllers/parcelController.js` | Calculates charges, lists customer bookings and applies status changes. |
-| `middleware/` | Validates incoming bookings and translates database errors into HTTP responses. |
+The API listens on port `5000` by default. `PORT` can override it.
 
-See the [Task 4 verification report](report/task-4-database.md) for observed API responses.
+### Frontend
 
-## Task 3 API
+In a second terminal:
 
-From `backend`, run `npm ci`, configure `.env` using `.env.example`, start MongoDB, then run `npm run seed` and `npm start`. To provision an agent, register a customer and set that account’s role to `agent` in the MongoDB `Customer` collection. Log in again to receive the agent JWT.
+```powershell
+cd frontend
+npm ci
+```
 
-**Richardson Maturity Model — Level 2**
+Copy `frontend/.env.example` to `frontend/.env` if you need to change the API URL. Its default is `http://localhost:5000/api/v1`. Start the Vite development server:
 
-The API exposes resources such as hubs and parcels through distinct URLs and uses GET, POST and PATCH for their operations.
-HTTP status codes communicate outcomes such as 201 for creation, 403 for denied access and 409 for duplicate registration.
+```powershell
+npm run dev
+```
 
-Import [the Task 3 collection](backend/postman/SwiftParcel.postman_collection.json) into Postman. Use a test database with an operational hub, set `baseUrl`, `agentEmail` and `agentPassword`, and run the requests in order. The collection creates customer bookings and toggles a hub twice.
+Open the local URL printed by Vite, usually `http://localhost:5173`.
 
-## SwiftParcel frontend
+## Accounts and roles
 
-From `frontend`, install dependencies with `npm ci`, copy `.env.example` to `.env`, and run `npm run dev`. Set `VITE_API_URL` to the Express API base URL, including `/api/v1`. Login, booking and parcel history require the API and its MongoDB connection.
+Register through the application or `POST /api/v1/auth/register`; new accounts have the `customer` role. For local demos that require an agent, change the test account's `role` to `agent` in the MongoDB `Customer` collection, then sign in again at `/agent-login`. Do not promote accounts this way in a production database.
 
-## Task 2 performance
+## API overview
 
-Both measurements use the same frontend and Vite production settings. Only the AgentPanel import changed between builds.
+All routes are under `/api/v1`. Login returns a bearer token; send it in the `Authorization` header for protected routes.
+
+| Method | Route | Access | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/auth/register` | Public | Create a customer account |
+| `POST` | `/auth/login` | Public | Sign in and receive a token |
+| `GET` | `/hubs` | Public | List hubs; response includes `X-Cache` |
+| `PATCH` | `/hubs/:id` | Agent | Toggle a hub's operational state |
+| `POST` | `/parcels` | Customer | Book a parcel |
+| `GET` | `/parcels/my` | Customer | List the signed-in customer's parcels |
+| `GET` | `/parcels` | Agent | List parcels for the agent dashboard |
+| `PATCH` | `/parcels/:id/cancel` | Authenticated owner | Cancel a parcel while it is booked |
+| `PATCH` | `/parcels/:id/status` | Agent | Advance a parcel by one delivery status |
+
+Booking validates the destination, weight, service type, and operational origin hub. The server calculates the charge and returns the created parcel with HTTP `201`. Duplicate email registration returns `409`; invalid input returns `400`.
+
+## Postman collections
+
+Import either collection from `backend/postman/`:
+
+- [SwiftParcel.postman_collection.json](backend/postman/SwiftParcel.postman_collection.json) covers registration, login, booking, authorization, validation, and parcel lifecycle requests. Set `baseUrl` and the agent's `agentEmail` and `agentPassword`; run requests in order.
+- [Task5.postman_collection.json](backend/postman/Task5.postman_collection.json) checks hub-cache `MISS`/`HIT` behavior and creates a test booking. Set `baseUrl`, `agentEmail`, `agentPassword`, `customerEmail`, and `customerPassword` in the active Postman environment.
+
+Use a local or dedicated test database when running these collections: requests can create bookings and toggle a hub. The hub cache is in memory with a 60-second TTL. An agent hub update invalidates the cached list.
+
+## Implementation notes
+
+- Mongoose models define customers, hubs, and parcels; `npm run seed` upserts seven Gujarat hubs.
+- Parcel bookings are saved before the API emits `parcel-booked`. A listener simulates a two-second notification asynchronously, so the booking response does not wait for it.
+- The frontend includes customer booking/history views and an agent dashboard. The `AgentPanel` route is lazy-loaded and emitted as a separate production bundle chunk.
+- The hub cache is process-local. With multiple API instances, use a shared cache such as Redis to share values and invalidations. In-process notification events are not durable; a message queue is more appropriate if delivery must survive restarts.
+
+## Build and preview
+
+From `frontend`:
+
+```powershell
+npm run build
+npm run preview
+```
+
+The production build lists an `AgentPanel-<hash>.js` asset separately. To demonstrate route loading, open the preview in Chrome, enable **Disable cache** in DevTools **Network**, select **Slow 3G**, load the login page, then sign in as an agent and open the agent route. The AgentPanel chunk should be requested when that route loads.
+
+## Verification and evidence
+
+- [Task 4 database verification](report/task-4-database.md) records observed validation, pricing, ownership, status-transition, and duplicate-registration behavior.
+- [Live API evidence](report/live-evidence.md) includes sample booking responses, cache headers, server logs, and a saved parcel document.
+- [Build output](report/screenshots/build.png), [login network capture](report/screenshots/network-login.png), and [agent network capture](report/screenshots/network-agent.png) document the earlier production-build comparison. Those network captures used 3G throttling; select Slow 3G when recording a new demonstration.
+
+The recorded bundle-size comparison was:
 
 | AgentPanel import | Main JS (kB) | Main JS gzip (kB) |
 | --- | ---: | ---: |
 | Static | 272.37 | 86.42 |
 | Lazy | 272.54 | 86.65 |
 
-Lazy loading deferred the 1.15 kB agent chunk. The main bundle grew by 0.17 kB in this build, so the measured benefit is route-specific loading. Parcel filtering and cancellation also avoid repeat list requests. [Production build output](report/screenshots/build.png)
-
-Chrome recorded the production login and agent routes with 3G throttling. The login page loaded the main script and stylesheet. Opening the agent route with a local test session requested the AgentPanel script. This browser check exercised route loading independently of backend authentication. [Login network capture](report/screenshots/network-login.png) · [Agent network capture](report/screenshots/network-agent.png)
+In that comparison, lazy loading deferred a separate 1.15 kB AgentPanel chunk; the main bundle was 0.17 kB larger. These are measurements from that build, not guaranteed sizes for later builds.
