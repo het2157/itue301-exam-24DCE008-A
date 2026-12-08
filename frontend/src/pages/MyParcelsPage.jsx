@@ -33,7 +33,7 @@ export default function MyParcelsPage() {
     } catch (err) { if (err.status === 401) logout(); else setActionError(err.message) }
     finally { setBusy('') }
   }
-  const visible = parcels.filter(p => filter === 'All' || p.status === filter)
+  const visible = filter === 'All' ? parcels : parcels.filter(p => p.status === filter)
   return <section><div className="row"><h1>My parcels</h1><Link to="/book">Book a parcel ↗</Link></div>
     <label className="filter">Status<select value={filter} onChange={e => setFilter(e.target.value)}>{['All', 'booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'].map(s => <option key={s}>{s}</option>)}</select></label>
     {loading && <p role="status">Loading your parcels…</p>}{error && <p role="alert">{error} <button onClick={() => setAttempt(n => n + 1)}>Retry</button></p>}

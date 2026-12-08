@@ -20,5 +20,5 @@ export default function AgentPanel() {
   return <section><h1>Agent panel</h1><form className="panel booking" onSubmit={update}><h2>Update parcel status</h2>
     <label>Parcel database ID<input name="id" required pattern="[a-fA-F0-9]{24}" title="24-character parcel ID from the booking record" /></label>
     <label>Next status<select name="status"><option>in-transit</option><option>out-for-delivery</option><option>delivered</option></select></label>
-    <button disabled={busy}>Update status</button><output>{message}</output></form></section>
+    <button disabled={busy}>{busy ? 'Updating…' : 'Update status'}</button><output>{message}</output></form></section>
 }
