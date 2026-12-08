@@ -1,5 +1,17 @@
 # itue301-exam-24DCE008-A
 
+## Task 4 database folders
+
+| Backend location | Responsibility |
+| --- | --- |
+| `config/db.js` | Connects Mongoose using `MONGO_URI` from `backend/.env`. |
+| `models/` | Defines Customer, Hub and Parcel fields, references, timestamps and indexes. |
+| `scripts/seedHubs.js` | Seeds three hubs with `npm run seed` from `backend/`. |
+| `controllers/parcelController.js` | Calculates charges, lists customer bookings and applies status changes. |
+| `middleware/` | Validates incoming bookings and translates database errors into HTTP responses. |
+
+See the [Task 4 verification report](report/task-4-database.md) for observed API responses.
+
 ## Task 3 API
 
 From `backend`, run `npm ci`, configure `.env` using `.env.example`, start MongoDB, then run `npm run seed` and `npm start`. To provision an agent, register a customer and set that account’s role to `agent` in the MongoDB `Customer` collection. Log in again to receive the agent JWT.

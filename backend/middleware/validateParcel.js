@@ -1,5 +1,5 @@
 export default function validateParcel(req, res, next) {
-  const { destinationCity, weightKg, serviceType } = req.body || {}
+  const { destinationCity, weightKg, serviceType = 'standard' } = req.body || {}
   if (typeof destinationCity !== 'string' || !destinationCity.trim() ||
       !Number.isFinite(weightKg) || weightKg < 0.1 || weightKg > 30 ||
       !['standard', 'express'].includes(serviceType)) {
