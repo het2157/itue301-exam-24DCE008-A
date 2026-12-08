@@ -7,8 +7,9 @@ export function AuthProvider({ children }) {
     try { return JSON.parse(sessionStorage.getItem('swiftparcel')) || {} }
     catch { return {} }
   })
-  async function login(email, password) {
+  async function login(email, password, requiredRole) {
     const data = await api('/auth/login', { method: 'POST', body: { email, password } })
+    if (requiredRole && data.role !== requiredRole) throw new Error('Use your delivery agent account to open the agent panel.')
     sessionStorage.setItem('swiftparcel', JSON.stringify(data))
     setSession(data)
   }

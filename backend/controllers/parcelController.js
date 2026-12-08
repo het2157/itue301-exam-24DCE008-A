@@ -21,6 +21,10 @@ export async function myParcels(req, res) {
   res.json(await Parcel.find({ customerId: req.user.id }).sort({ createdAt: -1 }).populate('originHubId', 'name city'))
 }
 
+export async function agentParcels(req, res) {
+  res.json(await Parcel.find().select('trackingId destinationCity status serviceType').sort({ createdAt: -1 }).lean())
+}
+
 export async function cancel(req, res) {
   const existing = await Parcel.findById(req.params.id).select('customerId')
   if (!existing) return res.status(404).json({ success: false, message: 'Parcel not found.' })
